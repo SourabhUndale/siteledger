@@ -1,0 +1,7 @@
+import { FolderOpen, Pencil, ReceiptText, Trash2 } from 'lucide-react'
+import { money, dateLabel } from '../../utils/format'
+
+export default function ExpenseTable({ expenses, compact = false, onEdit, onDelete, canEdit }) {
+  if (!expenses.length) return <div className="empty-state"><FolderOpen size={30}/><strong>No expenses recorded yet</strong><span>Add an expense to see it listed here.</span></div>
+  return <div className="table-scroll"><table className="data-table"><thead><tr><th>DESCRIPTION</th><th>DATE</th><th>CATEGORY</th><th>VENDOR</th><th>AMOUNT</th><th>PAYMENT STATUS</th>{!compact && <th>ACTIONS</th>}</tr></thead><tbody>{expenses.map(e => <tr key={e.id}><td><div className="table-primary"><span className="transaction-icon"><ReceiptText size={16}/></span><div><strong>{e.description}</strong><small>{e.billName ? 'Bill attached' : 'No bill attached'}</small></div></div></td><td>{dateLabel(e.date)}</td><td><span className="category-chip">{e.category}</span></td><td>{e.vendor || '—'}</td><td className="amount-cell">{money(e.amount)}</td><td><span className={`status-tag ${e.status === 'Paid' ? 'paid' : e.status === 'Partially paid' ? 'partial' : 'unpaid'}`}><i/>{e.status}</span></td>{!compact && <td><div className="row-actions">{canEdit?.(e) && <button title="Edit" onClick={() => onEdit?.(e)}><Pencil size={15}/></button>}{onDelete && <button title="Delete" onClick={() => onDelete?.(e.id)}><Trash2 size={15}/></button>}</div></td>}</tr>)}</tbody></table></div>
+}

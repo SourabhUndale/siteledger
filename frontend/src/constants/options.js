@@ -1,0 +1,5 @@
+export const EXPENSE_CATEGORIES = ['Materials','Civil work','Labour','Electrical','Plumbing','Fabrication','Transportation','Other']
+export const EXPENSE_METHODS = ['UPI','Cash','Bank transfer','Cheque','Unpaid','Other']
+export const PAYMENT_METHODS = ['UPI','Cash','Bank transfer','Cheque','Other']
+export const PROJECT_STATUSES = ['Ongoing','On hold','Completed']
+export const PROJECT_STAGES = ['Planning & preparation', 'Civil work', 'Plumbing & electrical', 'Ceiling & fabrication', 'Putty & painting', 'Final finishing & handover']

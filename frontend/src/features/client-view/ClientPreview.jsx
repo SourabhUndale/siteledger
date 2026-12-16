@@ -1,0 +1,17 @@
+import { useState } from 'react'
+import { Building2, IndianRupee, ShieldCheck, TrendingUp, Wallet } from 'lucide-react'
+import StatCard from '../../components/ui/StatCard'
+import ExpenseTable from '../expenses/ExpenseTable'
+import BillsPage from '../bills/BillsPage'
+import { money, dateLabel } from '../../utils/format'
+
+export default function ClientPreview({ data, totals, onBack, backLabel = 'Return to Admin Mode' }) {
+  const [tab, setTab] = useState('overview')
+  const expenses = [...data.expenses].sort((a,b)=>b.date.localeCompare(a.date))
+  return <div className="client-preview"><div className="client-banner"><div className="client-brand"><div className="brand-mark"><Building2 size={20}/></div><strong>Project financial report</strong></div><span>CLIENT VIEW PREVIEW</span></div><div className="client-content"><div className="client-welcome"><div><div className="eyebrow">PROJECT TRANSPARENCY</div><h1>{data.project.name}</h1><p>Financial activity and progress summary for {data.project.client || 'the client'}.</p></div><span className="status-pill"><i/>{data.project.status}</span></div><div className="client-stats"><StatCard label="Total project value" value={money(data.project.contractValue)} icon={Building2} tone="green"/><StatCard label="Payments received" value={money(totals.received)} icon={Wallet} tone="blue"/><StatCard label="Amount utilised" value={money(totals.spent)} icon={TrendingUp} tone="amber"/><StatCard label="Available funds" value={money(totals.available)} icon={IndianRupee} tone="green"/></div><div className="client-tabs">{['overview','expenses','payments','bills'].map(t=><button className={tab===t?'selected':''} onClick={()=>setTab(t)} key={t}>{t[0].toUpperCase()+t.slice(1)}</button>)}</div>
+    {tab==='overview' && <div className="client-columns"><section className="panel page-panel"><h2>Fund utilisation</h2><p className="muted">Overview of funds received and expenses paid.</p><div className="client-util-number">{money(totals.spent)} <small>utilised</small></div><div className="progress-track"><div style={{width:`${Math.min(100,totals.received?totals.spent/totals.received*100:0)}%`}}/></div><div className="report-line"><span>Available funds</span><strong>{money(totals.available)}</strong></div><div className="report-line"><span>Pending project collection</span><strong>{money(totals.pending)}</strong></div></section><section className="panel page-panel"><h2>Recent expenses</h2>{expenses.slice(0,4).map(e=><div className="client-transaction" key={e.id}><div><strong>{e.description}</strong><small>{dateLabel(e.date)} · {e.category}</small></div><strong>{money(e.amount)}</strong></div>)}</section></div>}
+    {tab==='expenses' && <section className="panel page-panel"><h2>Expense records</h2><ExpenseTable expenses={expenses} compact/></section>}
+    {tab==='payments' && <section className="panel page-panel"><h2>Payment history</h2>{data.payments.map(p=><div className="client-transaction" key={p.id}><div><strong>{p.reference || 'Client payment'}</strong><small>{dateLabel(p.date)} · {p.method}</small></div><strong className="positive">{money(p.amount)}</strong></div>)}</section>}
+    {tab==='bills' && <BillsPage data={data}/>}
+    <div className="client-footnote"><ShieldCheck size={15}/> This is a preview of the financial information shared for this project.</div><button className="btn btn-secondary" onClick={onBack}>{backLabel}</button></div></div>
+}
